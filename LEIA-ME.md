@@ -46,7 +46,7 @@ Essas chaves ficam só no servidor; nenhuma aparece no código do site.
 
 ## 4. Usar o domínio próprio
 
-Na Vercel: **Project > Settings > Domains**, adicione `www.rogon.com.br` e siga as
+Na Vercel: **Project > Settings > Domains**, adicione `www.rogonengenharia.com.br` e siga as
 instruções de DNS que ela mostrar.
 
 ## 5. Atualizar o site depois

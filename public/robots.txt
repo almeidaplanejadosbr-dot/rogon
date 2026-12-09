@@ -55,4 +55,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://www.rogon.com.br/sitemap.xml
+Sitemap: https://www.rogonengenharia.com.br/sitemap.xml
