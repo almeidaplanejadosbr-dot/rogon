@@ -33,10 +33,8 @@ São Paulo, Alto Tietê e região (estado de São Paulo, Brasil).
 
 ## Projetos
 - [Vila Aura](https://www.rogonengenharia.com.br/projetos/vila-aura/): Projeto Estrutural, Mogi das Cruzes/SP
-- [Ed. Res. Cores da Barra](https://www.rogonengenharia.com.br/projetos/cores-da-barra/): Projeto de Ar-Condicionado, [PREENCHER cidade]
+- [Ed. Res. Cores da Barra](https://www.rogonengenharia.com.br/projetos/cores-da-barra/): Projeto de Ar-Condicionado
 - [Helbor B. Liv Brooklin](https://www.rogonengenharia.com.br/projetos/helbor-b-liv-brooklin/): Projeto de Interiores, Brooklin, São Paulo/SP
-- [Obra Santo André I](https://www.rogonengenharia.com.br/projetos/gerenciamento-de-obra-santo-andre-i/): Gerenciamento de Obra, Santo André/SP
-- [Obra Santo André II](https://www.rogonengenharia.com.br/projetos/gerenciamento-de-obra-santo-andre-ii/): Gerenciamento de Obra, Santo André/SP
 - [Obra Mogi das Cruzes](https://www.rogonengenharia.com.br/projetos/gerenciamento-de-obra-mogi-das-cruzes/): Gerenciamento de Obra, Mogi das Cruzes/SP
 - [Construção Mogi das Cruzes I](https://www.rogonengenharia.com.br/projetos/execucao-de-obra-mogi-das-cruzes-i/): Execução de Obra, Mogi das Cruzes/SP
 - [Construção Mogi das Cruzes II](https://www.rogonengenharia.com.br/projetos/execucao-de-obra-mogi-das-cruzes-ii/): Execução de Obra, Mogi das Cruzes/SP

@@ -46,5 +46,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/projetos/gerenciamento-de-obra-santo-andre-i/",
+      "destination": "/projetos/",
+      "permanent": true
+    },
+    {
+      "source": "/projetos/gerenciamento-de-obra-santo-andre-ii/",
+      "destination": "/projetos/",
+      "permanent": true
+    }
   ]
 }
