@@ -54,3 +54,27 @@ instruções de DNS que ela mostrar.
 Quando receber um pacote novo, descompacte por cima da mesma pasta (substituindo os
 arquivos). No GitHub Desktop aparecem as mudanças: escreva um resumo, clique em
 **Commit to main** e depois em **Push origin**. A Vercel publica a nova versão sozinha.
+
+## 6. Medição (GTM + GA4) e SEO: o que foi feito e o que falta
+
+**No código (feito em 10/12/2026):**
+
+- O site só envia avisos (eventos) ao `dataLayer`. Com o GTM configurado, é ele que dispara o GA4 e o Google Ads:
+  - `lead_confirmado`: só depois que o servidor (`/api/contato`) confirma o recebimento. Leva `transaction_id` (código único) e `form_name` (`contato` ou `construcao_casa`).
+  - `whatsapp_contato`: clique no WhatsApp (conversão).
+  - `whatsapp_click_extra`: clique no WhatsApp de quem já mandou o formulário na visita (só GA4).
+- Enquanto o GTM não estiver ligado, o GA4 (`G-M6L948G03F`) continua recebendo os mesmos avisos como `generate_lead` e `whatsapp_click`.
+- Robôs (navegador automatizado, Googlebot e parecidos, tela 800×600) não carregam o GTM nem o GA4. O Google continua lendo o site normalmente.
+- O GTM/GA4 só carrega depois que o visitante aceita os cookies de análise (LGPD).
+- Página nova: `/construcao-de-casas-mogi-das-cruzes/`, com formulário próprio. O e-mail chega com `[CASA]` no assunto.
+
+**Para ligar o GTM:**
+
+1. Em https://tagmanager.google.com crie um contêiner Web para `rogonengenharia.com.br`.
+2. Administrador → Importar contêiner → escolha `gtm/rogon-gtm-importar.json` → espaço de trabalho existente → **Mesclar**. Isso cria a tag do GA4, os eventos `generate_lead` e `whatsapp_click`, os acionadores e as variáveis.
+3. Se a ROGON anunciar no Google Ads: crie as tags de conversão no GTM usando os acionadores `CE - lead_confirmado` e `CE - whatsapp_contato (para Google Ads)` e o `{{DLV - transaction_id}}` como ID da transação.
+4. Publique o contêiner e coloque o código `GTM-XXXXXXX` no atributo `data-gtm` do `<html>` de todas as páginas.
+
+**No GA4 (Administrador):** marcar `generate_lead` e `whatsapp_click` como eventos-chave e criar a dimensão personalizada `form_name` (escopo de evento).
+
+**No Search Console:** o arquivo de verificação `google5c1a33ae02d3c9c0.html` já está no site. Enviar `sitemap.xml` (21 endereços; política de privacidade e termos de uso agora ficam fora do Google) e pedir indexação da página nova e das páginas de serviço alteradas.

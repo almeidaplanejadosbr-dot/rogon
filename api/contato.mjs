@@ -21,6 +21,16 @@ const SERVICES = {
   consultoria: "Consultoria Especializada",
 };
 
+/* Formulário da página de construção de casas (form_name: construcao_casa). */
+const CASA = {
+  terreno: { tenho: "Já tenho o terreno", comprando: "Estou escolhendo ou comprando", nao: "Ainda não tenho" },
+  tipo: { terrea: "Casa térrea", sobrado: "Sobrado", nao_sei: "Ainda não sei" },
+  area: { ate100: "Até 100 m²", "100a200": "De 100 a 200 m²", "200a300": "De 200 a 300 m²", acima300: "Acima de 300 m²", nao_sei: "Ainda não sei" },
+  etapa: { completo: "Projeto e obra completos", projeto: "Só o projeto (arquitetônico e estrutural)", obra: "Só a obra (já tenho projeto)", nao_sei: "Ainda não sei" },
+  prazo: { ate3: "Nos próximos 3 meses", "3a6": "De 3 a 6 meses", "6a12": "De 6 a 12 meses", mais12: "Daqui a mais de 12 meses" },
+};
+const pick = (map, v) => (Object.prototype.hasOwnProperty.call(map, v) ? map[v] : "");
+
 const GENERIC_ERROR = "Não foi possível enviar sua mensagem agora. Tente novamente mais tarde.";
 
 function json(body, status = 200) {
@@ -96,6 +106,7 @@ export async function POST(request) {
     const tempo = Number(raw.tempo || 99);
     if (tempo < 3) return reply(true, 200);
 
+    const formulario = clean(raw.formulario, 30) === "construcao_casa" ? "construcao_casa" : "contato";
     const data = {
       nome: clean(raw.nome, 80),
       telefone: clean(raw.telefone, 20),
@@ -107,14 +118,53 @@ export async function POST(request) {
 
     // Validação no servidor
     const phoneDigits = data.telefone.replace(/\D/g, "");
-    const valid =
+    const base =
       data.nome.length >= 2 &&
       phoneDigits.length >= 10 && phoneDigits.length <= 13 &&
       /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email) &&
-      Object.prototype.hasOwnProperty.call(SERVICES, data.servico) &&
-      data.mensagem.length >= 10 &&
       data.consentimento;
-    if (!valid) return reply(false, 400);
+
+    let subject, html;
+    if (formulario === "construcao_casa") {
+      const casa = {
+        terreno: pick(CASA.terreno, clean(raw.terreno, 20)),
+        cidade: clean(raw.cidade, 80),
+        tipo: pick(CASA.tipo, clean(raw.tipo, 20)),
+        area: pick(CASA.area, clean(raw.area, 20)) || "Não informado",
+        etapa: pick(CASA.etapa, clean(raw.etapa, 20)),
+        prazo: pick(CASA.prazo, clean(raw.prazo, 20)),
+      };
+      const valid = base && casa.terreno && casa.cidade.length >= 2 && casa.tipo && casa.etapa && casa.prazo &&
+        (data.mensagem.length === 0 || data.mensagem.length >= 10);
+      if (!valid) return reply(false, 400);
+      subject = `[CASA] Site ROGON: ${data.nome} (${casa.cidade})`;
+      html = `<h2>Novo pedido: construção de casa</h2>
+<p><strong>Nome:</strong> ${escapeHtml(data.nome)}</p>
+<p><strong>Telefone/WhatsApp:</strong> ${escapeHtml(data.telefone)}</p>
+<p><strong>E-mail:</strong> ${escapeHtml(data.email)}</p>
+<p><strong>Terreno:</strong> ${escapeHtml(casa.terreno)}</p>
+<p><strong>Cidade e bairro:</strong> ${escapeHtml(casa.cidade)}</p>
+<p><strong>Tipo de casa:</strong> ${escapeHtml(casa.tipo)}</p>
+<p><strong>Área aproximada:</strong> ${escapeHtml(casa.area)}</p>
+<p><strong>O que precisa:</strong> ${escapeHtml(casa.etapa)}</p>
+<p><strong>Quando quer começar:</strong> ${escapeHtml(casa.prazo)}</p>
+<p><strong>Mensagem:</strong><br>${data.mensagem ? escapeHtml(data.mensagem).replace(/\n/g, "<br>") : "(sem mensagem)"}</p>
+<p><small>Formulário: construção de casas · Consentimento com a Política de Privacidade: sim</small></p>`;
+    } else {
+      const valid = base &&
+        Object.prototype.hasOwnProperty.call(SERVICES, data.servico) &&
+        data.mensagem.length >= 10;
+      if (!valid) return reply(false, 400);
+      const servico = SERVICES[data.servico];
+      subject = `Site ROGON: ${servico}, ${data.nome}`;
+      html = `<h2>Novo contato pelo site</h2>
+<p><strong>Nome:</strong> ${escapeHtml(data.nome)}</p>
+<p><strong>Telefone/WhatsApp:</strong> ${escapeHtml(data.telefone)}</p>
+<p><strong>E-mail:</strong> ${escapeHtml(data.email)}</p>
+<p><strong>Serviço:</strong> ${escapeHtml(servico)}</p>
+<p><strong>Mensagem:</strong><br>${escapeHtml(data.mensagem).replace(/\n/g, "<br>")}</p>
+<p><small>Consentimento com a Política de Privacidade: sim</small></p>`;
+    }
 
     const token = clean(raw["cf-turnstile-response"] || raw.token, 4096);
     if (!(await verifyTurnstile(token, ip))) return reply(false, 400);
@@ -125,15 +175,6 @@ export async function POST(request) {
       return reply(false, 500);
     }
 
-    const servico = SERVICES[data.servico];
-    const html = `<h2>Novo contato pelo site</h2>
-<p><strong>Nome:</strong> ${escapeHtml(data.nome)}</p>
-<p><strong>Telefone/WhatsApp:</strong> ${escapeHtml(data.telefone)}</p>
-<p><strong>E-mail:</strong> ${escapeHtml(data.email)}</p>
-<p><strong>Serviço:</strong> ${escapeHtml(servico)}</p>
-<p><strong>Mensagem:</strong><br>${escapeHtml(data.mensagem).replace(/\n/g, "<br>")}</p>
-<p><small>Consentimento com a Política de Privacidade: sim</small></p>`;
-
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -141,7 +182,7 @@ export async function POST(request) {
         from: CONTACT_FROM,
         to: [CONTACT_TO],
         reply_to: oneLine(data.email),
-        subject: oneLine(`Site ROGON: ${servico}, ${data.nome}`),
+        subject: oneLine(subject),
         html,
       }),
     });
