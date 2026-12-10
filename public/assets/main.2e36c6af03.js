@@ -126,7 +126,6 @@ function openStep(s) {
 steps.forEach(function (o) {
 var on = o === s;
 o.classList.toggle("is-active", on);
-o.setAttribute("aria-expanded", on ? "true" : "false");
 });
 }
 steps.forEach(function (s) {
