@@ -68,7 +68,7 @@ arquivos). No GitHub Desktop aparecem as mudanças: escreva um resumo, clique em
 - O GTM/GA4 só carrega depois que o visitante aceita os cookies de análise (LGPD).
 - Página nova: `/construcao-de-casas-mogi-das-cruzes/`, com formulário próprio. O e-mail chega com `[CASA]` no assunto.
 
-**Para ligar o GTM:**
+**GTM ligado em 10/12/2026:** contêiner `GTM-TTGR8MQV` (conta Google rogon.engenharia@gmail.com), versão 2 publicada com a importação de `gtm/rogon-gtm-importar.json`. Para refazer em outro contêiner:
 
 1. Em https://tagmanager.google.com crie um contêiner Web para `rogonengenharia.com.br`.
 2. Administrador → Importar contêiner → escolha `gtm/rogon-gtm-importar.json` → espaço de trabalho existente → **Mesclar**. Isso cria a tag do GA4, os eventos `generate_lead` e `whatsapp_click`, os acionadores e as variáveis.
